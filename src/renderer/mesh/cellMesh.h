@@ -9,6 +9,8 @@ class CellMesh final : public IMesh {
 public:
     explicit CellMesh(std::vector<float>& vertices, const std::vector<Texture>& textures);
 
+	std::vector<Texture>& textures();
+
     // initializes all the buffer objects/arrays
     void setup() override;
 

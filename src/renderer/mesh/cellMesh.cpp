@@ -3,6 +3,10 @@
 CellMesh::CellMesh(std::vector<float>& vertices, const std::vector<Texture>& textures) :
         IMesh(vertices, textures) {}
 
+std::vector<Texture>& CellMesh::textures() {
+	return mTextures;
+}
+
 void CellMesh::setup() {
     // create vao
     glGenVertexArrays(1, &mVAO);
@@ -62,11 +66,6 @@ void CellMesh::setupInstancing(std::vector<glm::mat4>& modelMatrices) {
 }
 
 void CellMesh::draw() {
-    for (size_t i = 0; i < mTextures.size(); i++) {
-        glActiveTexture(GL_TEXTURE0 + i); // active proper texture unit before binding
-        // and finally bind the texture
-        glBindTexture(GL_TEXTURE_2D, mTextures[i].id);
-    }
     // draw mesh
     glBindVertexArray(mVAO);
     glDrawArrays(GL_TRIANGLES, 0, 36);

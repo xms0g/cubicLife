@@ -109,6 +109,9 @@ void Renderer::render(const glm::mat4& view, const glm::mat4& projection,
     cellShader->setMat4("view", view);
     cellShader->setMat4("projection", projection);
 
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, cellMesh->textures().at(0).id);
+
 	for (const auto& [_, cell]: aliveCells) {
 		auto model = glm::mat4(1.0f);
 		model = glm::translate(model, cell.pos());

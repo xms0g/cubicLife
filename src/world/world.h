@@ -37,9 +37,6 @@ private:
 
     StateInfo mStateInfo{};
 
-    std::mutex mMutex;
-    std::vector<std::future<void>> mFutures;
-
     std::unordered_map<std::string, Cell> mAliveCells;
     std::vector<std::string> mCurrentDeadCellKeys;
     std::vector<Cell> mNeighboringDeadCells;
