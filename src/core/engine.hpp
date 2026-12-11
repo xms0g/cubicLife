@@ -23,9 +23,7 @@ public:
     void run();
 
 private:
-    void processInput();
-
-    void update();
+	void update();
 
     void render();
 

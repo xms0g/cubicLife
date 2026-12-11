@@ -38,14 +38,10 @@ void CAEngine::init() {
 
 void CAEngine::run() {
     while (mIsRunning) {
-        processInput();
+    	mIsRunning = Input::process(*mEventBus, &**mWindow, mDeltaTime);
         update();
         render();
     }
-}
-
-void CAEngine::processInput() {
-	mIsRunning = Input::process(*mEventBus, &**mWindow, mDeltaTime);
 }
 
 void CAEngine::update() {
