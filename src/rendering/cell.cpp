@@ -83,6 +83,7 @@ Cell::Cell() {
 
 	mMesh = std::make_unique<CellMesh>(vertices);
 	mMesh->setup();
+	mMesh->setupInstancing(CELL_COUNT);
 
 	mShader = std::make_unique<Shader>("shaders/cell.vert", "shaders/cell.frag");
 }
@@ -91,10 +92,6 @@ Cell::~Cell() = default;
 
 uint32_t Cell::vbo() const {
 	return mMesh->ibo();
-}
-
-void Cell::setupInstancing() const {
-	mMesh->setupInstancing(CELL_COUNT);
 }
 
 void Cell::render(const glm::mat4& view, const glm::mat4& projection) const {

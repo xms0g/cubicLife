@@ -25,8 +25,6 @@ Renderer::Renderer() {
 	glFrontFace(GL_CCW);
 
 	mCell = std::make_unique<Cell>();
-	mCell->setupInstancing();
-
 	mSkybox = std::make_unique<Skybox>();
 
 	std::cout << "OpenGL version: " << glGetString(GL_VERSION) << "\n";

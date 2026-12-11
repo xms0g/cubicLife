@@ -1,5 +1,4 @@
 #include "shader.hpp"
-#include <fstream>
 #include <sstream>
 #include <stdexcept>
 #include "../io/filesystem.hpp"

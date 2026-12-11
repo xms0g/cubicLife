@@ -6,7 +6,6 @@
 #include <CL/cl.h>
 #endif
 
-
 class CLContext {
 public:
     CLContext();

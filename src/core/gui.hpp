@@ -12,7 +12,7 @@ public:
     void render(bool& stop, bool& next, bool& reset, int& speed);
 
 private:
-	void renderControlUI(bool& stop, bool& next, bool& reset, int& speed);
+    static void renderControlUI(bool& stop, bool& next, bool& reset, int& speed);
 
     double mFPS{0.0};
 };

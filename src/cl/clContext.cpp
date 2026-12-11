@@ -68,7 +68,6 @@ void CLContext::createBuffer(const GLuint vbo) {
 
 	if (err != CL_SUCCESS || !mCLBuffer) {
 		glDeleteBuffers(1, &vbo);
-
 		throw std::runtime_error(std::format("clCreateFromGLBuffer failed: {}", err));
 	}
 }
@@ -220,7 +219,7 @@ cl_kernel CLContext::createKernel(const std::string_view kpath, const std::strin
 		std::string log;
 		log.resize(log_size);
 		// Get the log
-		clGetProgramBuildInfo(program, mDevice, CL_PROGRAM_BUILD_LOG, log_size, (void*) log.c_str(), nullptr);
+		clGetProgramBuildInfo(program, mDevice, CL_PROGRAM_BUILD_LOG, log_size, (void*)log.c_str(), nullptr);
 		// Print the log
 		throw std::runtime_error(std::format("clBuildProgram failed: {}", log));
 	}

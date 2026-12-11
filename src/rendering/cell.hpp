@@ -13,8 +13,6 @@ public:
 	[[nodiscard]]
 	uint32_t vbo() const;
 
-	void setupInstancing() const;
-
 	void render(const glm::mat4& view, const glm::mat4& projection) const;
 
 private:
