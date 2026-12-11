@@ -15,7 +15,7 @@ Cubic Life is a powerful cellular automaton engine designed to simulate Conway's
 | Key  | Action        |
 |------|---------------|
 | WASD | Move          |
-| RMB  | Rotate camera |
+| RMB  | Enable/Disable Free Look |
 
 ## License
 This project is licensed under the GPL-2.0 License. See the LICENSE file for details.
