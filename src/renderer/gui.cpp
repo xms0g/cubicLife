@@ -41,7 +41,7 @@ void Gui::render(bool& stop, bool& next, bool& reset, int& speed) {
 }
 
 void Gui::renderControlUI(bool& stop, bool& next, bool& reset, int& speed) {
-    static int _speed = 1;
+    static int speed_ = 1;
 
     if (ImGui::Begin("Controls")) {
         if (ImGui::Button("Start")) {
@@ -61,8 +61,8 @@ void Gui::renderControlUI(bool& stop, bool& next, bool& reset, int& speed) {
         }
         ImGui::Text("Speed");
         ImGui::SameLine();
-        if (ImGui::SliderInt("##", &_speed, 1.0, 10.0)) {
-            speed = _speed;
+        if (ImGui::SliderInt("##", &speed_, 1.0, 10.0)) {
+            speed = speed_;
         }
     }
     ImGui::End();

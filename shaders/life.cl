@@ -1,4 +1,4 @@
-#define GRID_SIZE 16
+#define GRID_SIZE 32
 #define CELL_COUNT (GRID_SIZE * GRID_SIZE * GRID_SIZE)
 
 __kernel void initializeCells(__global uchar* states) {

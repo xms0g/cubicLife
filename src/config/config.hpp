@@ -1,7 +1,7 @@
 #pragma once
 #include <cstddef>
 
-constexpr std::size_t GRID_SIZE = 16;
+constexpr std::size_t GRID_SIZE = 32;
 constexpr size_t CELL_COUNT = GRID_SIZE * GRID_SIZE * GRID_SIZE;
 
 // Screen Settings

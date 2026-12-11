@@ -161,8 +161,8 @@ void CLContext::initializeStates() {
 }
 
 void CLContext::step() {
-	cl_mem current = mStateBuffers[mCurrentStateBuffer];
-	cl_mem next = mStateBuffers[1 - mCurrentStateBuffer];
+	const cl_mem current = mStateBuffers[mCurrentStateBuffer];
+	const cl_mem next = mStateBuffers[1 - mCurrentStateBuffer];
 
 	// Update cellular automaton.
 	cl_int err = clSetKernelArg(mUpdateKernel, 0, sizeof(cl_mem), &current);
