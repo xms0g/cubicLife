@@ -4,6 +4,10 @@
 CellMesh::CellMesh(std::vector<float>& vertices) : BaseMesh(vertices, {}) {
 }
 
+CellMesh::~CellMesh() {
+	glDeleteBuffers(1, &mIBO);
+}
+
 GLuint CellMesh::ibo() const {
 	return mIBO;
 }
@@ -66,16 +70,6 @@ void CellMesh::setupInstancing(const GLsizeiptr count) {
 
 	glBindVertexArray(0);
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
-}
-
-void CellMesh::draw() {
-	glBindVertexArray(mVAO);
-	glDrawArrays(
-		GL_TRIANGLES,
-		0,
-		36
-	);
-	glBindVertexArray(0);
 }
 
 void CellMesh::drawInstanced(const GLsizei count) {

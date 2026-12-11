@@ -3,6 +3,8 @@
 SkyboxMesh::SkyboxMesh(std::vector<float>& vertices, const std::vector<Texture>& textures) :
         BaseMesh(vertices, textures) {}
 
+SkyboxMesh::~SkyboxMesh() = default;
+
 void SkyboxMesh::setup() {
     // create vao
     glGenVertexArrays(1, &mVAO);

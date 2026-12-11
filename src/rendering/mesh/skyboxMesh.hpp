@@ -3,9 +3,11 @@
 #include "baseMesh.hpp"
 #include "../texture.hpp"
 
-class SkyboxMesh final : public BaseMesh {
+class SkyboxMesh final : public BaseMesh, public IDraw {
 public:
     SkyboxMesh(std::vector<float>& vertices, const std::vector<Texture>& textures);
+
+	~SkyboxMesh() override;
 
     void setup() override;
 

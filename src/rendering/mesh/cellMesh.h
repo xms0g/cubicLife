@@ -7,6 +7,8 @@ class CellMesh final : public BaseMesh, public IDrawInstance {
 public:
     explicit CellMesh(std::vector<float>& vertices);
 
+	~CellMesh() override;
+
 	[[nodiscard]]
 	GLuint ibo() const;
 
@@ -14,8 +16,6 @@ public:
     void setup() override;
 
     void setupInstancing(GLsizeiptr count);
-
-    void draw() override;
 
     void drawInstanced(GLsizei count) override;
 

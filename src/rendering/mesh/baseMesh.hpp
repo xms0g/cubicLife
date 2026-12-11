@@ -3,6 +3,13 @@
 #include "glad/glad.h"
 #include "../texture.hpp"
 
+class IDraw {
+public:
+	virtual ~IDraw() = default;
+
+	virtual void draw() = 0;
+};
+
 class IDrawInstance {
 public:
 	virtual ~IDrawInstance() = default;
@@ -18,6 +25,7 @@ public:
 
     virtual ~BaseMesh() {
         glDeleteVertexArrays(1, &mVAO);
+    	glDeleteBuffers(1, &mVBO);
 
         for (auto& texture: mTextures) {
             glDeleteTextures(1, &texture.id);
@@ -26,8 +34,6 @@ public:
     }
 
     virtual void setup() = 0;
-
-	virtual void draw() = 0;
 
 protected:
     GLuint mVAO{};
