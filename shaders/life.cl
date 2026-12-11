@@ -1,6 +1,13 @@
 #define GRID_SIZE 32
 #define CELL_COUNT (GRID_SIZE * GRID_SIZE * GRID_SIZE)
 
+uint random(uint seed) {
+    seed = seed * 747796405u + 2891336453u;
+    seed = ((seed >> ((seed >> 28) + 4)) ^ seed) * 277803737u;
+    seed = (seed >> 22) ^ seed;
+    return seed;
+}
+
 __kernel void initializeCells(__global uchar* states) {
     int id = get_global_id(0);
 
@@ -8,11 +15,7 @@ __kernel void initializeCells(__global uchar* states) {
         return;
 
     // Deterministic pseudo-random initial population.
-    uint seed = (uint)id;
-    seed = seed * 747796405u + 2891336453u;
-    seed = ((seed >> ((seed >> 28) + 4)) ^ seed) * 277803737u;
-    seed = (seed >> 22) ^ seed;
-
+    uint seed = random((uint)id);
     states[id] = (seed % 100 < 20) ? 1 : 0;
 }
 
