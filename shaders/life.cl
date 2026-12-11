@@ -70,9 +70,9 @@ __kernel void writePositions(__global const uchar* states, __global float4* posi
     float spacing = 1.0f;
 
     positions[id] = (float4)(
-        (x - GRID_SIZE / 2) * spacing,
-        (y - GRID_SIZE / 2) * spacing,
-        (z - GRID_SIZE / 2) * spacing,
+        (x - (GRID_SIZE - 1) * 0.5f) * spacing,
+        (y - (GRID_SIZE - 1) * 0.5f) * spacing,
+        (z - (GRID_SIZE - 1) * 0.5f) * spacing,
         (float)states[id]
     );
 }

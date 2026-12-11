@@ -1,9 +1,9 @@
 #pragma once
 #include <vector>
-#include "IMesh.hpp"
+#include "baseMesh.hpp"
 #include "../texture.hpp"
 
-class SkyboxMesh final : public IMesh {
+class SkyboxMesh final : public BaseMesh {
 public:
     SkyboxMesh(std::vector<float>& vertices, const std::vector<Texture>& textures);
 

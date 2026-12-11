@@ -1,22 +1,24 @@
 #pragma once
 #include <vector>
-#include "glm/glm.hpp"
-#include "IMesh.hpp"
+#include "baseMesh.hpp"
 #include "../texture.hpp"
 
-class CellMesh final : public IMesh {
+class CellMesh final : public BaseMesh, public IDrawInstance {
 public:
     explicit CellMesh(std::vector<float>& vertices);
+
+	[[nodiscard]]
+	GLuint ibo() const;
 
     // initializes all the buffer objects/arrays
     void setup() override;
 
-    void setupInstancing(std::vector<glm::mat4>& modelMatrices);
+    void setupInstancing(GLsizeiptr count);
 
-    // render the mesh
     void draw() override;
 
+    void drawInstanced(GLsizei count) override;
+
 private:
-    std::vector<glm::mat4> mModelMatrices;
     GLuint mIBO{};
 };

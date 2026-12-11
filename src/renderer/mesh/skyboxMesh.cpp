@@ -1,7 +1,7 @@
 #include "skyboxMesh.hpp"
 
 SkyboxMesh::SkyboxMesh(std::vector<float>& vertices, const std::vector<Texture>& textures) :
-        IMesh(vertices, textures) {}
+        BaseMesh(vertices, textures) {}
 
 void SkyboxMesh::setup() {
     // create vao

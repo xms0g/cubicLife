@@ -6,7 +6,8 @@
 #include "glm/gtc/matrix_transform.hpp"
 #include "glad/glad.h"
 #include "image/stb_image.h"
-#include "../config/config.hpp"
+#include "skybox.hpp"
+#include "cell.hpp"
 
 Renderer::Renderer() {
 	// glad: load all OpenGL function pointers
@@ -19,39 +20,12 @@ Renderer::Renderer() {
 
 	// Configure global opengl state
 	glEnable(GL_DEPTH_TEST);
-	glEnable(GL_PROGRAM_POINT_SIZE);
 	glEnable(GL_CULL_FACE);
 	glCullFace(GL_BACK);
 	glFrontFace(GL_CCW);
 
-	glGenVertexArrays(1, &mPointVAO);
-	glGenBuffers(1, &mPointVBO);
-
-	glBindVertexArray(mPointVAO);
-	glBindBuffer(GL_ARRAY_BUFFER, mPointVBO);
-
-	glBufferData(
-		GL_ARRAY_BUFFER,
-		CELL_COUNT * sizeof(glm::vec4),
-		nullptr,
-		GL_DYNAMIC_DRAW
-	);
-
-	glEnableVertexAttribArray(0);
-
-	glVertexAttribPointer(
-		0,
-		4,
-		GL_FLOAT,
-		GL_FALSE,
-		sizeof(glm::vec4),
-		nullptr
-	);
-
-	glBindVertexArray(0);
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-	cellShader = std::make_unique<Shader>("shaders/cell.vert", "shaders/cell.frag");
+	mCell = std::make_unique<Cell>();
+	mCell->setupInstancing();
 
 	mSkybox = std::make_unique<Skybox>();
 
@@ -61,16 +35,15 @@ Renderer::Renderer() {
 	std::cout << "OpenGL Renderer: " << glGetString(GL_RENDERER) << "\n";
 }
 
+Renderer::~Renderer() = default;
+
+GLuint Renderer::vbo() const {
+	return mCell->vbo();
+}
+
 void Renderer::render(const glm::mat4& view, const glm::mat4& projection) const {
 	auto skyview = glm::mat4(glm::mat3(view));
 	mSkybox->render(skyview, projection);
 
-	cellShader->activate();
-	cellShader->setMat4("view", view);
-	cellShader->setMat4("projection", projection);
-
-	glBindBuffer(GL_ARRAY_BUFFER, mPointVBO);
-	glBindVertexArray(mPointVAO);
-	glDrawArrays(GL_POINTS, 0, CELL_COUNT);
-	glBindVertexArray(0);
+	mCell->render(view, projection);
 }

@@ -1,16 +1,22 @@
 #pragma once
-
 #include <vector>
-#include "../../../libs/glad/glad.h"
+#include "glad/glad.h"
 #include "../texture.hpp"
 
-class IMesh {
+class IDrawInstance {
 public:
-    IMesh(std::vector<float>& vertices, std::vector<Texture> textures) :
+	virtual ~IDrawInstance() = default;
+
+	virtual void drawInstanced(GLsizei count) = 0;
+};
+
+class BaseMesh {
+public:
+    BaseMesh(std::vector<float>& vertices, std::vector<Texture> textures) :
             mVertices(std::move(vertices)),
             mTextures(std::move(textures)) {}
 
-    virtual ~IMesh() {
+    virtual ~BaseMesh() {
         glDeleteVertexArrays(1, &mVAO);
 
         for (auto& texture: mTextures) {
@@ -21,7 +27,7 @@ public:
 
     virtual void setup() = 0;
 
-    virtual void draw() = 0;
+	virtual void draw() = 0;
 
 protected:
     GLuint mVAO{};

@@ -1,5 +1,4 @@
 #version 410 core
-
 in vec3 vTexCoord;
 
 uniform samplerCube skybox;

@@ -1,71 +1,91 @@
 #include "cellMesh.h"
+#include "glm/glm.hpp"
 
-CellMesh::CellMesh(std::vector<float>& vertices) :
-        IMesh(vertices, {}) {}
-
-void CellMesh::setup() {
-    // create vao
-    glGenVertexArrays(1, &mVAO);
-    glBindVertexArray(mVAO);
-
-    // create buffers
-    glGenBuffers(1, &mVBO);
-
-    // bind the buffer to be used
-    glBindBuffer(GL_ARRAY_BUFFER, mVBO);
-    glBufferData(GL_ARRAY_BUFFER, mVertices.size() * sizeof(float), &mVertices[0], GL_STATIC_DRAW);
-
-    // Set the vertex attribute pointers
-
-    // vertex Positions
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), static_cast<void*>(nullptr));
-    glEnableVertexAttribArray(0);
-
-    // vertex Normals
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(3));
-    glEnableVertexAttribArray(1);
-
-    // vertex texture coords
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(6 * sizeof(float)));
-    glEnableVertexAttribArray(2);
-
-    glBindVertexArray(0);
+CellMesh::CellMesh(std::vector<float>& vertices) : BaseMesh(vertices, {}) {
 }
 
-void CellMesh::setupInstancing(std::vector<glm::mat4>& modelMatrices) {
-    mModelMatrices = std::move(modelMatrices);
+GLuint CellMesh::ibo() const {
+	return mIBO;
+}
 
-    glGenBuffers(1, &mIBO);
-    glBindBuffer(GL_ARRAY_BUFFER, mIBO);
-    glBufferData(GL_ARRAY_BUFFER, mModelMatrices.size() * sizeof(glm::mat4), &mModelMatrices[0], GL_STATIC_DRAW);
+void CellMesh::setup() {
+	// create vao
+	glGenVertexArrays(1, &mVAO);
+	glBindVertexArray(mVAO);
 
-    glBindVertexArray(mVAO);
-    // set attribute pointers for matrix (4 times vec4)
-    glEnableVertexAttribArray(3);
-    glVertexAttribPointer(3, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4), static_cast<void*>(nullptr));
+	// create buffers
+	glGenBuffers(1, &mVBO);
 
-    glEnableVertexAttribArray(4);
-    glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4), reinterpret_cast<void*>(sizeof(glm::vec4)));
+	// bind the buffer to be used
+	glBindBuffer(GL_ARRAY_BUFFER, mVBO);
+	glBufferData(GL_ARRAY_BUFFER, mVertices.size() * sizeof(float), mVertices.data(), GL_STATIC_DRAW);
 
-    glEnableVertexAttribArray(5);
-    glVertexAttribPointer(5, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4), reinterpret_cast<void*>(2 * sizeof(glm::vec4)));
+	// Set the vertex attribute pointers
 
-    glEnableVertexAttribArray(6);
-    glVertexAttribPointer(6, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4), reinterpret_cast<void*>(3 * sizeof(glm::vec4)));
+	// vertex Positions
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), static_cast<void*>(nullptr));
+	glEnableVertexAttribArray(0);
 
-    glVertexAttribDivisor(3, 1);
-    glVertexAttribDivisor(4, 1);
-    glVertexAttribDivisor(5, 1);
-    glVertexAttribDivisor(6, 1);
+	// vertex Normals
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(3 * sizeof(float)));
+	glEnableVertexAttribArray(1);
 
-    glBindVertexArray(0);
+	// vertex texture coords
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(6 * sizeof(float)));
+	glEnableVertexAttribArray(2);
+
+	glBindVertexArray(0);
+}
+
+void CellMesh::setupInstancing(const GLsizeiptr count) {
+	glBindVertexArray(mVAO);
+
+	glGenBuffers(1, &mIBO);
+	glBindBuffer(GL_ARRAY_BUFFER, mIBO);
+
+	glBufferData(
+		GL_ARRAY_BUFFER,
+		count * sizeof(glm::vec4),
+		nullptr,
+		GL_DYNAMIC_DRAW
+	);
+
+	// float4: xyz = position, w = alive
+	glEnableVertexAttribArray(3);
+
+	glVertexAttribPointer(
+		3,
+		4,
+		GL_FLOAT,
+		GL_FALSE,
+		sizeof(glm::vec4),
+		nullptr
+	);
+
+	glVertexAttribDivisor(3, 1);
+
+	glBindVertexArray(0);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
 void CellMesh::draw() {
-    // draw mesh
-    glBindVertexArray(mVAO);
-    glDrawArrays(GL_TRIANGLES, 0, 36);
-    glBindVertexArray(0);
+	glBindVertexArray(mVAO);
+	glDrawArrays(
+		GL_TRIANGLES,
+		0,
+		36
+	);
+	glBindVertexArray(0);
 }
 
-
+void CellMesh::drawInstanced(const GLsizei count) {
+	// draw mesh
+	glBindVertexArray(mVAO);
+	glDrawArraysInstanced(
+		GL_TRIANGLES,
+		0,
+		36,
+		count
+	);
+	glBindVertexArray(0);
+}
