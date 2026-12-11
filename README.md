@@ -1,15 +1,22 @@
 # Cubic Life
-Cubic Life is a powerful cellular automaton engine designed to simulate Conway's Game of Life in 3D dimension.
+A GPU-accelerated 3D Cellular Automaton built with C++, OpenCL, and OpenGL.
+
+Cubic Life explores GPU computing through a three-dimensional implementation of Conway's Game of Life. The simulation runs on the GPU using OpenCL, while OpenGL handles visualization and rendering.
 
 <img src="assets/demo.gif" alt="image" width="700" height="auto">
 
 ## Features
-- `OpenCL–OpenGL interop architecture:`Uses OpenCL for GPU-accelerated cellular automaton computation and OpenGL for visualization, with shared GPU buffers that allow both APIs to access the same data without unnecessary CPU readbacks or memory copies.
-- `Conway's Game of Life:` CAEngine is specifically designed to run Conway's Game of Life.
-- `3D Simulation:` Unlike traditional implementations which are 2D, CAEngine operates in a three-dimensional space.
-## Rules
+- `OpenCL–OpenGL Interoperability:` Shares GPU resources between OpenCL and OpenGL, allowing simulation data to be updated and rendered without unnecessary CPU–GPU transfers.
+- `3D Cellular Automaton:` Extends the traditional 2D Game of Life into a three-dimensional grid of cells.
+- `GPU-Accelerated Simulation:` Uses OpenCL kernels to calculate cell states and neighboring cells in parallel.
+- `Parallel Cell Updates:` Each work-item processes an individual cell, evaluating its neighborhood and determining its next state.
+- `3D Visualization:` Renders the cellular automaton using OpenGL.
+## Simulation Rules
+Each cell can be either alive or dead and interacts with its 26 neighboring cells in a 3D Moore neighborhood.
 + A live cell that has live neighbors below 5 or above 6 dies.
 + A dead cell that has 4 live neighbors becomes a live cell.
+
+The simulation uses two state buffers (current and next) to ensure that all cells are updated simultaneously based on the previous generation.
 
 ## Controls
 | Key  | Action        |
