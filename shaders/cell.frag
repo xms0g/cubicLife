@@ -1,5 +1,4 @@
 #version 410 core
-in vec3 FragPos;
 in vec3 Normal;
 in float Alive;
 
