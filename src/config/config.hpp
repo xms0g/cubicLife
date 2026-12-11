@@ -1,9 +1,8 @@
 #pragma once
+#include <cstddef>
 
-#include <string>
-
-const std::string SHADER_DIR = "shaders";
-const std::string ASSET_DIR = "assets";
+constexpr std::size_t GRID_SIZE = 16;
+constexpr size_t CELL_COUNT = GRID_SIZE * GRID_SIZE * GRID_SIZE;
 
 // Screen Settings
 constexpr float SCR_WIDTH{1600.0f};

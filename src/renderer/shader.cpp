@@ -1,47 +1,21 @@
-#include "shader.h"
+#include "shader.hpp"
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
+#include "../io/filesystem.hpp"
 
-Shader::Shader(const std::string& vertexPath, const std::string& fragmentPath) {
+Shader::Shader(const std::string_view vertexPath, const std::string_view fragmentPath) {
     // 1. retrieve the vertex/fragment source code from filePath
-    std::string vertexCode;
-    std::string fragmentCode;
-    std::ifstream vShaderFile;
-    std::ifstream fShaderFile;
-
-    // ensure ifstream objects can throw exceptions:
-    vShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
-    fShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
-
-    try {
-        // open files
-        vShaderFile.open(vertexPath);
-        fShaderFile.open(fragmentPath);
-        std::stringstream vShaderStream, fShaderStream;
-        // read file's buffer contents into streams
-        vShaderStream << vShaderFile.rdbuf();
-        fShaderStream << fShaderFile.rdbuf();
-        // close file handlers
-        vShaderFile.close();
-        fShaderFile.close();
-        // convert stream into string
-        vertexCode = vShaderStream.str();
-        fragmentCode = fShaderStream.str();
-    }
-    catch (std::ifstream::failure& e) {
-        throw std::runtime_error(std::string("ERROR::SHADER::FILE_NOT_SUCCESSFULLY_READ: ") + e.what());
-    }
+    const std::string vertexCode = fs::readFile(vertexPath);
+    const std::string fragmentCode = fs::readFile(fragmentPath);
 
     const char* vShaderCode = vertexCode.c_str();
     const char* fShaderCode = fragmentCode.c_str();
 
-    GLuint vertex, fragment;
     // vertex shader
-    vertex = createShader(&vShaderCode, GL_VERTEX_SHADER);
-
+    const GLuint vertex = createShader(&vShaderCode, GL_VERTEX_SHADER);
     // fragment Shader
-    fragment = createShader(&fShaderCode, GL_FRAGMENT_SHADER);
+    const GLuint fragment = createShader(&fShaderCode, GL_FRAGMENT_SHADER);
 
     linkShader(vertex, fragment);
 

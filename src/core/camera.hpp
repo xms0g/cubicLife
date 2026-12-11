@@ -1,5 +1,4 @@
 #pragma once
-
 #include "glm/glm.hpp"
 #include "../config/config.hpp"
 
@@ -19,7 +18,7 @@ public:
 
     void update();
 
-    glm::mat4 getViewMatrix();
+    glm::mat4 getViewMatrix() const;
 
     [[nodiscard]] float getZoom() const;
 

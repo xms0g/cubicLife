@@ -1,16 +1,16 @@
 #pragma once
-
 #include <string>
 #include "glm/glm.hpp"
 #include "glad/glad.h"
 
 class Shader {
 public:
-    Shader(const std::string& vertexPath, const std::string& fragmentPath);
+    Shader(std::string_view vertexPath, std::string_view fragmentPath);
 
     ~Shader();
 
-    [[nodiscard]] inline GLuint getId() const { return mID; };
+    [[nodiscard]]
+	GLuint getId() const { return mID; };
 
     // use/activate the shader
     void activate() const;
@@ -41,7 +41,7 @@ public:
     void setMat4(const std::string& name, const glm::mat4& mat) const;
 
 private:
-    GLuint createShader(const char** source, GLuint type);
+    static GLuint createShader(const char** source, GLuint type);
 
     GLuint linkShader(GLuint vertex, GLuint fragment);
 

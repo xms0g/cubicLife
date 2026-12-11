@@ -1,4 +1,4 @@
-#include "gui.h"
+#include "gui.hpp"
 #include <string>
 #include "../../libs/imgui/imgui.h"
 #include "../../libs/imgui/imgui_impl_sdl.h"
@@ -7,7 +7,7 @@
 
 Gui::Gui(SDL_Window* window, SDL_GLContext gl_context) {
     // Initialize the ImGui context
-    const char* glsl_version = "#version 410";
+    constexpr auto glsl_version = "#version 410";
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     // Setup Dear ImGui style
@@ -24,7 +24,7 @@ Gui::~Gui() {
     ImGui::DestroyContext();
 }
 
-void Gui::render(bool& stop, bool& next, bool& reset, float& speed) {
+void Gui::render(bool& stop, bool& next, bool& reset, int& speed) {
     // Start the Dear ImGui frame
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplSDL2_NewFrame();
@@ -33,7 +33,6 @@ void Gui::render(bool& stop, bool& next, bool& reset, float& speed) {
 //    bool show_demo_window = true;
 //    ImGui::ShowDemoWindow(&show_demo_window);
 
-    renderWorldState();
     renderControlUI(stop, next, reset, speed);
 
     //Render ImGui
@@ -41,17 +40,8 @@ void Gui::render(bool& stop, bool& next, bool& reset, float& speed) {
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
-void Gui::renderWorldState() const {
-    if (ImGui::Begin("State")) {
-        ImGui::Text("%sth Generation", std::to_string(mGenerationCount).c_str());
-        ImGui::Text("%s Alive Cell", std::to_string(mAliveCellCount).c_str());
-    }
-    ImGui::End();
-}
-
-void Gui::renderControlUI(bool& stop, bool& next, bool& reset, float& speed) {
-    static float _speed = 0.50f;
-    static int _pattern = 0;
+void Gui::renderControlUI(bool& stop, bool& next, bool& reset, int& speed) {
+    static int _speed = 1;
 
     if (ImGui::Begin("Controls")) {
         if (ImGui::Button("Start")) {
@@ -71,8 +61,8 @@ void Gui::renderControlUI(bool& stop, bool& next, bool& reset, float& speed) {
         }
         ImGui::Text("Speed");
         ImGui::SameLine();
-        if (ImGui::SliderFloat("##", &_speed, 0.01, 0.98)) {
-            speed = static_cast<float>(0.99) - _speed;
+        if (ImGui::SliderInt("##", &_speed, 1.0, 10.0)) {
+            speed = _speed;
         }
     }
     ImGui::End();

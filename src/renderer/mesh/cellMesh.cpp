@@ -1,11 +1,7 @@
 #include "cellMesh.h"
 
-CellMesh::CellMesh(std::vector<float>& vertices, const std::vector<Texture>& textures) :
-        IMesh(vertices, textures) {}
-
-std::vector<Texture>& CellMesh::textures() {
-	return mTextures;
-}
+CellMesh::CellMesh(std::vector<float>& vertices) :
+        IMesh(vertices, {}) {}
 
 void CellMesh::setup() {
     // create vao
@@ -70,9 +66,6 @@ void CellMesh::draw() {
     glBindVertexArray(mVAO);
     glDrawArrays(GL_TRIANGLES, 0, 36);
     glBindVertexArray(0);
-
-    // always good practice to set everything back to defaults once configured.
-    glActiveTexture(GL_TEXTURE0);
 }
 
 

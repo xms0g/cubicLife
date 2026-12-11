@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.23.0)
 project(cae VERSION 0.1.0)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 
 if (APPLE)
     add_compile_options(-gdwarf-4)
@@ -23,6 +23,7 @@ if (PROFILE)
 endif ()
 
 find_package(OpenGL REQUIRED)
+find_package(OpenCL REQUIRED)
 
 find_package(SDL2 REQUIRED)
 if (SDL2_FOUND)
@@ -61,4 +62,4 @@ target_include_directories(${PROJECT_NAME} PUBLIC
         ${KHR_INCLUDE_DIRS}
         )
 
-target_link_libraries(${PROJECT_NAME} OpenGL::GL ${SDL2_LIBRARIES})
+target_link_libraries(${PROJECT_NAME} OpenGL::GL OpenCL::OpenCL ${SDL2_LIBRARIES})

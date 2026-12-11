@@ -1,8 +1,12 @@
 #pragma once
-
 #include <memory>
+#ifdef __APPLE__
+#include <OpenCL/opencl.h>
+#else
+#include <CL/cl.h>
+#endif
 
-class World;
+class CLContext;
 class Camera;
 class Input;
 class Renderer;
@@ -14,14 +18,14 @@ public:
 
     void init();
 
-    void run(World& world);
+    void run();
 
 private:
     void processInput();
 
-    void update(World& world);
+    void update();
 
-    void render(World& world);
+    void render();
 
     void updateFpsCounter();
 
@@ -30,7 +34,7 @@ private:
     bool mStop{true};
     bool mNext{false};
     bool mReset{false};
-    float mSpeed{0.99};
+    int mSpeed{1};
 
     // Frame
     double mPreviousSeconds{0.0};
@@ -41,7 +45,9 @@ private:
     std::unique_ptr<Camera> mCamera;
     std::unique_ptr<Input> mInput;
     std::unique_ptr<Renderer> mRenderer;
+	std::unique_ptr<CLContext> mCLContext;
 
+	float mSimulationAccumulator = 0.0f;
     float mDeltaTime{};
     uint32_t mMsPreviousFrame{0};
 };

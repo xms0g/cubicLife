@@ -1,8 +1,7 @@
 #pragma once
-
 #include <vector>
 #include "IMesh.hpp"
-#include "texture.h"
+#include "../texture.hpp"
 
 class SkyboxMesh final : public IMesh {
 public:

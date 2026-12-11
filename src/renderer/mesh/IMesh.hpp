@@ -2,7 +2,7 @@
 
 #include <vector>
 #include "glad/glad.h"
-#include "texture.h"
+#include "../texture.hpp"
 
 class IMesh {
 public:

@@ -1,15 +1,9 @@
-#include "core/engine.h"
-#include "world/world.h"
-#include "world/states.hpp"
+#include "core/engine.hpp"
 
 int main(int argc, char** argv) {
     CAEngine cae;
     cae.init();
-
-    World world{};
-    world.setState(state::cube);
-
-    cae.run(world);
+    cae.run();
 
     return 0;
 }

@@ -1,4 +1,4 @@
-#include "skyboxMesh.h"
+#include "skyboxMesh.hpp"
 
 SkyboxMesh::SkyboxMesh(std::vector<float>& vertices, const std::vector<Texture>& textures) :
         IMesh(vertices, textures) {}

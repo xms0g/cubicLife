@@ -1,6 +1,6 @@
-#include "input.h"
+#include "input.hpp"
 #include <SDL.h>
-#include "camera.h"
+#include "camera.hpp"
 #include "../../libs/imgui/imgui_impl_sdl.h"
 
 void Input::process(Camera& camera, SDL_Window* window, float dt, bool& isRunning) {
