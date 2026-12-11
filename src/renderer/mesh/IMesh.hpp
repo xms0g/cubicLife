@@ -1,7 +1,7 @@
 #pragma once
 
 #include <vector>
-#include "glad/glad.h"
+#include "../../../libs/glad/glad.h"
 #include "../texture.hpp"
 
 class IMesh {

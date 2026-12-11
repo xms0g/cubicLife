@@ -120,8 +120,8 @@ void CLContext::generatePositions() const {
 	if (err != CL_SUCCESS)
 		throw std::runtime_error("Failed to acquire GL buffer");
 
-	clSetKernelArg(mWritePositionsKernel, 0,sizeof(cl_mem), &current);
-	clSetKernelArg(mWritePositionsKernel, 1,sizeof(cl_mem), &mCLBuffer);
+	clSetKernelArg(mWritePositionsKernel, 0, sizeof(cl_mem), &current);
+	clSetKernelArg(mWritePositionsKernel, 1, sizeof(cl_mem), &mCLBuffer);
 
 	err = clEnqueueNDRangeKernel(
 		mQueue,

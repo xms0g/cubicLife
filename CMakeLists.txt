@@ -30,36 +30,30 @@ if (SDL2_FOUND)
     include_directories(${SDL2_INCLUDE_DIR})
 endif ()
 
-set(GLM_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/libs/glm/include)
-set(GLAD_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/libs/glad/include)
-set(STB_IMAGE_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/libs/image/include)
-set(KHR_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/libs/KHR/include)
+set(LIBS_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/libs)
 set(GLAD
-        ${CMAKE_CURRENT_SOURCE_DIR}/libs/glad/src/glad.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/libs/glad/include/glad/glad.h)
+        ${CMAKE_CURRENT_SOURCE_DIR}/libs/glad/glad.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/libs/glad/glad.h)
 set(STB_IMAGE
-        ${CMAKE_CURRENT_SOURCE_DIR}/libs/image/src/stb_image.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/libs/image/include/image/stb_image.h)
+        ${CMAKE_CURRENT_SOURCE_DIR}/libs/image/stb_image.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/libs/image/stb_image.h)
 
 file(GLOB_RECURSE IMGUI "libs/imgui/*")
-
 file(GLOB_RECURSE SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/*)
 
 set(COMPILATION_UNIT
         src/main.cpp
+        ${SOURCES}
         ${GLAD}
         ${STB_IMAGE}
         ${IMGUI}
-        ${SOURCES}
         )
 
 add_executable(${PROJECT_NAME} ${COMPILATION_UNIT})
 
 target_include_directories(${PROJECT_NAME} PUBLIC
-        ${GLAD_INCLUDE_DIRS}
+        ${LIBS_INCLUDE_DIRS}
         ${GLM_INCLUDE_DIRS}
-        ${STB_IMAGE_INCLUDE_DIRS}
-        ${KHR_INCLUDE_DIRS}
         )
 
 target_link_libraries(${PROJECT_NAME} OpenGL::GL OpenCL::OpenCL ${SDL2_LIBRARIES})

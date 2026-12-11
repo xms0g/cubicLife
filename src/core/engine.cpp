@@ -4,15 +4,24 @@
 #include "glm/gtc/matrix_transform.hpp"
 #include "camera.hpp"
 #include "input.hpp"
+#include "window.hpp"
+#include "gui.hpp"
 #include "../renderer/renderer.hpp"
 #include "../cl/clContext.hpp"
+#include "../config/config.hpp"
+#include "../event/eventBus.hpp"
 
 CAEngine::CAEngine() = default;
 
 CAEngine::~CAEngine() = default;
 
 void CAEngine::init() {
+	mWindow = std::make_unique<Window>("CAEngine");
+
     mRenderer = std::make_unique<Renderer>();
+	mEventBus = std::make_unique<EventBus>();
+
+	mGui = std::make_unique<Gui>(&**mWindow, mWindow->glContext());
 
 	mCLContext = std::make_unique<CLContext>();
 	mCLContext->createBuffer(mRenderer->vbo());
@@ -22,8 +31,7 @@ void CAEngine::init() {
 	mCLContext->generatePositions();
 
     mCamera = std::make_unique<Camera>(glm::vec3(0.0f, 0.0f, 0.0f));
-
-    mInput = std::make_unique<Input>();
+	mCamera->configure(*mEventBus);
 
     mIsRunning = true;
 }
@@ -37,7 +45,7 @@ void CAEngine::run() {
 }
 
 void CAEngine::processInput() {
-    mInput->process(*mCamera, mRenderer->window()->nativeHandle(), mDeltaTime, mIsRunning);
+	mIsRunning = Input::process(*mEventBus, &**mWindow, mDeltaTime);
 }
 
 void CAEngine::update() {
@@ -71,20 +79,18 @@ void CAEngine::update() {
 		}
 	}
 
-    mRenderer->gui()->setFPS(mFPS);
-
     mCamera->update();
 }
 
 void CAEngine::render() {
-    mRenderer->clear(0.2f, 0.3f, 0.3f, 1.0f);
+    mWindow->clear(0.2f, 0.3f, 0.3f, 1.0f);
 
-    const glm::mat4 view = mCamera->getViewMatrix();
-    const glm::mat4 projection = glm::perspective(glm::radians(mCamera->getZoom()), ASPECT, ZNEAR, ZFAR);
+    const glm::mat4 view = mCamera->viewMatrix();
+    const glm::mat4 projection = glm::perspective(glm::radians(ZOOM), ASPECT, ZNEAR, ZFAR);
 
     mRenderer->render(view, projection);
-    mRenderer->gui()->render(mStop, mNext, mReset, mSpeed);
-    mRenderer->window()->swapBuffer();
+    mGui->render(mStop, mNext, mReset, mSpeed);
+    mWindow->swapBuffer();
 }
 
 void CAEngine::updateFpsCounter() {

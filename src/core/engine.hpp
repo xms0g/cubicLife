@@ -8,8 +8,10 @@
 
 class CLContext;
 class Camera;
-class Input;
 class Renderer;
+class EventBus;
+class Window;
+class Gui;
 class CAEngine {
 public:
     CAEngine();
@@ -43,8 +45,10 @@ private:
     uint32_t mFPS{0};
 
     std::unique_ptr<Camera> mCamera;
-    std::unique_ptr<Input> mInput;
+	std::unique_ptr<EventBus> mEventBus;
     std::unique_ptr<Renderer> mRenderer;
+	std::unique_ptr<Window> mWindow;
+	std::unique_ptr<Gui> mGui;
 	std::unique_ptr<CLContext> mCLContext;
 
 	float mSimulationAccumulator = 0.0f;

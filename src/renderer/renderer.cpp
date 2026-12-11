@@ -3,21 +3,17 @@
 #include <iostream>
 #include <format>
 #include <SDL.h>
-#include "glad/glad.h"
 #include "glm/gtc/matrix_transform.hpp"
+#include "glad/glad.h"
 #include "image/stb_image.h"
 #include "../config/config.hpp"
 
 Renderer::Renderer() {
-	mWindow = std::make_unique<Window>();
-	mWindow->init("CAEngine");
-
 	// glad: load all OpenGL function pointers
 	if (!gladLoadGLLoader(SDL_GL_GetProcAddress)) {
 		throw std::runtime_error("Failed to initialize GLAD");
 	}
 
-	mGui = std::make_unique<Gui>(mWindow->nativeHandle(), mWindow->glContext());
 	// Tell stb_image.h to flip loaded texture's on the y-axis (before loading model).
 	stbi_set_flip_vertically_on_load(true);
 
@@ -77,9 +73,4 @@ void Renderer::render(const glm::mat4& view, const glm::mat4& projection) const 
 	glBindVertexArray(mPointVAO);
 	glDrawArrays(GL_POINTS, 0, CELL_COUNT);
 	glBindVertexArray(0);
-}
-
-void Renderer::clear(float r, float g, float b, float a) {
-	glClearColor(r, g, b, a);
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }

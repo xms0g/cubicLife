@@ -1,9 +1,9 @@
 #include "gui.hpp"
 #include <string>
-#include "../../libs/imgui/imgui.h"
-#include "../../libs/imgui/imgui_impl_sdl.h"
-#include "../../libs/imgui/imgui_impl_opengl3.h"
-#include "../../libs/imgui/imgui_internal.h"
+#include "imgui/imgui.h"
+#include "imgui/imgui_impl_sdl.h"
+#include "imgui/imgui_impl_opengl3.h"
+#include "imgui/imgui_internal.h"
 
 Gui::Gui(SDL_Window* window, SDL_GLContext gl_context) {
     // Initialize the ImGui context
