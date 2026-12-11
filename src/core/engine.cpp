@@ -6,7 +6,7 @@
 #include "input.hpp"
 #include "window.hpp"
 #include "gui.hpp"
-#include "../renderer/renderer.hpp"
+#include "../rendering/renderer.hpp"
 #include "../cl/clContext.hpp"
 #include "../config/config.hpp"
 #include "../event/eventBus.hpp"
