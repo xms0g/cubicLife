@@ -1,16 +1,16 @@
 #include "texture.hpp"
-#include <iostream>
+#include <stdexcept>
+#include <format>
 #include "image/stb_image.h"
 
-unsigned int texture::load(const char* path) {
+unsigned int texture::load(std::string_view path) {
     GLuint textureID;
 
     int width, height, depth;
-    unsigned char* data = stbi_load(path, &width, &height, &depth, 0);
+    unsigned char* data = stbi_load(path.data(), &width, &height, &depth, 0);
 
     if (!data) {
-        std::cerr << "Texture failed to load at path: " << path << std::endl;
-        exit(1);
+    	throw std::runtime_error(std::format("Texture failed to load at {}", path));
     }
 
     glGenTextures(1, &textureID);
@@ -48,8 +48,7 @@ unsigned int texture::loadCubemap(const std::vector<std::string>& faces) {
         unsigned char* data = stbi_load(faces[i].data(), &width, &height, &depth, 0);
 
         if (!data) {
-            std::cout << "Cubemap texture failed to load at path: " << faces[i] << std::endl;
-            exit(1);
+            throw std::runtime_error(std::format("Cubemap texture failed to load at {}", faces[i]));
         }
 
         stbi_set_flip_vertically_on_load(false);

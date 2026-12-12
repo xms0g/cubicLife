@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <string>
+#include <string_view>
 #include "glad/glad.h"
 
 struct Texture {
@@ -10,7 +11,7 @@ struct Texture {
 };
 
 namespace texture {
-GLuint load(const char* path);
+GLuint load(std::string_view path);
 
 GLuint loadCubemap(const std::vector <std::string>& faces);
 }
