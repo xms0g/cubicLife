@@ -15,16 +15,11 @@ unsigned int texture::load(std::string_view path) {
 
     glGenTextures(1, &textureID);
 
-    GLenum format{0};
-    if (depth == 1)
-        format = GL_RED;
-    else if (depth == 3)
-        format = GL_RGB;
-    else if (depth == 4)
-        format = GL_RGBA;
+    const GLint format = depth == 1 ? GL_RED : depth == 3 ? GL_RGB : GL_RGBA;
+	const GLint internalFormat = depth == 1 ? GL_RED : depth == 3 ? GL_RGB8 : GL_RGBA8;
 
     glBindTexture(GL_TEXTURE_2D, textureID);
-    glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, data);
     glGenerateMipmap(GL_TEXTURE_2D);
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -53,7 +48,10 @@ unsigned int texture::loadCubemap(const std::vector<std::string>& faces) {
 
         stbi_set_flip_vertically_on_load(false);
 
-        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+    	const GLint format = depth == 1 ? GL_RED : depth == 3 ? GL_RGB : GL_RGBA;
+    	const GLint internalFormat = depth == 1 ? GL_RED : depth == 3 ? GL_RGB8 : GL_RGBA8;
+
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, data);
 
         stbi_image_free(data);
     }
