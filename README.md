@@ -26,4 +26,3 @@ The simulation uses two state buffers (current and next) to ensure that all cell
 
 ## License
 This project is licensed under the GPL-2.0 License. See the LICENSE file for details.
-
