@@ -11,13 +11,11 @@ static constexpr size_t globalSize = CELL_COUNT;
 
 CLContext::CLContext() {
 	const CGLContextObj glContext = CGLGetCurrentContext();
-
 	if (!glContext) {
 		throw std::runtime_error("No current CGL context!");
 	}
 
 	CGLShareGroupObj shareGroup = CGLGetShareGroup(glContext);
-
 	if (!shareGroup) {
 		throw std::runtime_error("No current CGL share group!");
 	}

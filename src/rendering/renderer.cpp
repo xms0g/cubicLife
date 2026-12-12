@@ -8,6 +8,8 @@
 #include "image/stb_image.h"
 #include "skybox.hpp"
 #include "cell.hpp"
+#include "../core/camera.hpp"
+#include "../config/config.hpp"
 
 Renderer::Renderer() {
 	// glad: load all OpenGL function pointers
@@ -39,7 +41,10 @@ GLuint Renderer::vbo() const {
 	return mCell->vbo();
 }
 
-void Renderer::render(const glm::mat4& view, const glm::mat4& projection) const {
+void Renderer::render(const Camera& cam) const {
+	const glm::mat4 view = cam.viewMatrix();
+	const glm::mat4 projection = glm::perspective(glm::radians(ZOOM), ASPECT, ZNEAR, ZFAR);
+
 	auto skyview = glm::mat4(glm::mat3(view));
 	mSkybox->render(skyview, projection);
 

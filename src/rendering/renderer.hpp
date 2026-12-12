@@ -2,6 +2,7 @@
 #include <unordered_map>
 #include "shader.hpp"
 
+class Camera;
 class Skybox;
 class Cell;
 class Renderer {
@@ -13,7 +14,7 @@ public:
 	[[nodiscard]]
 	GLuint vbo() const;
 
-    void render(const glm::mat4& view, const glm::mat4& projection) const;
+    void render(const Camera& cam) const;
 
 private:
     std::unique_ptr<Skybox> mSkybox;

@@ -8,7 +8,6 @@
 #include "gui.hpp"
 #include "../rendering/renderer.hpp"
 #include "../cl/clContext.hpp"
-#include "../config/config.hpp"
 #include "../event/eventBus.hpp"
 
 CAEngine::CAEngine() = default;
@@ -81,10 +80,7 @@ void CAEngine::update() {
 void CAEngine::render() {
     mWindow->clear(0.2f, 0.3f, 0.3f, 1.0f);
 
-    const glm::mat4 view = mCamera->viewMatrix();
-    const glm::mat4 projection = glm::perspective(glm::radians(ZOOM), ASPECT, ZNEAR, ZFAR);
-
-    mRenderer->render(view, projection);
+    mRenderer->render(*mCamera);
     mGui->render(mStop, mNext, mReset, mSpeed);
     mWindow->swapBuffer();
 }
