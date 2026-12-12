@@ -1,9 +1,14 @@
+#include <iostream>
 #include "core/engine.hpp"
 
 int main(int argc, char** argv) {
-    CAEngine cae;
-    cae.init();
-    cae.run();
-
-    return 0;
+	try {
+		CAEngine cae;
+		cae.init();
+		cae.run();
+	} catch (std::exception& e) {
+		std::cerr << "Exception: " << e.what() << std::endl;
+		return 1;
+	}
+	return 0;
 }
