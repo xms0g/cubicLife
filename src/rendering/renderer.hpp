@@ -1,6 +1,6 @@
 #pragma once
-#include <unordered_map>
-#include "shader.hpp"
+#include <memory>
+#include "glad/glad.h"
 
 class Camera;
 class Skybox;

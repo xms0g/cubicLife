@@ -1,7 +1,6 @@
 #pragma once
 #include <vector>
 #include "baseMesh.hpp"
-#include "../texture.hpp"
 
 class CellMesh final : public BaseMesh, public IDrawInstance {
 public:

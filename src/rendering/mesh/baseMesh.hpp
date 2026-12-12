@@ -19,26 +19,26 @@ public:
 
 class BaseMesh {
 public:
-    BaseMesh(std::vector<float>& vertices, std::vector<Texture> textures) :
-            mVertices(std::move(vertices)),
-            mTextures(std::move(textures)) {}
+	BaseMesh(std::vector<float>& vertices, std::vector<Texture> textures)
+		: mVertices(std::move(vertices)),
+		  mTextures(std::move(textures)) {
+	}
 
-    virtual ~BaseMesh() {
-        glDeleteVertexArrays(1, &mVAO);
-    	glDeleteBuffers(1, &mVBO);
+	virtual ~BaseMesh() {
+		glDeleteVertexArrays(1, &mVAO);
+		glDeleteBuffers(1, &mVBO);
 
-        for (auto& texture: mTextures) {
-            glDeleteTextures(1, &texture.id);
+		for (auto& texture: mTextures) {
+			glDeleteTextures(1, &texture.id);
+		}
+	}
 
-        }
-    }
-
-    virtual void setup() = 0;
+	virtual void setup() = 0;
 
 protected:
-    GLuint mVAO{};
-    GLuint mVBO{};
-    // mesh Data
-    std::vector<float> mVertices;
-    std::vector<Texture> mTextures;
+	GLuint mVAO{};
+	GLuint mVBO{};
+	// mesh Data
+	std::vector<float> mVertices;
+	std::vector<Texture> mTextures;
 };
