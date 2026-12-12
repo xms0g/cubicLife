@@ -1,24 +1,26 @@
 #include "clContext.hpp"
 #include <format>
-#include <vector>
+#include <array>
 #include <stdexcept>
 #include <OpenGL/OpenGL.h>
 #include "glad/glad.h"
 #include "../io/filesystem.hpp"
 #include "../config/config.hpp"
 
+#define CHECK_ERR(rc, sc, msg) do { \
+	if (rc != CL_SUCCESS || sc) { \
+		throw std::runtime_error(std::format("OpenCL error: {} - {}", rc, msg)); \
+	} \
+	} while (0)
+
 static constexpr size_t globalSize = CELL_COUNT;
 
 CLContext::CLContext() {
 	const CGLContextObj glContext = CGLGetCurrentContext();
-	if (!glContext) {
-		throw std::runtime_error("No current CGL context!");
-	}
+	CHECK_ERR(false, !glContext, "No current CGL context!");
 
 	CGLShareGroupObj shareGroup = CGLGetShareGroup(glContext);
-	if (!shareGroup) {
-		throw std::runtime_error("No current CGL share group!");
-	}
+	CHECK_ERR(false, !shareGroup, "No current CGL share group!");
 
 	const cl_context_properties properties[] = {
 		CL_CONTEXT_PROPERTY_USE_CGL_SHAREGROUP_APPLE,
@@ -30,21 +32,16 @@ CLContext::CLContext() {
 	cl_uint deviceCount{0};
 
 	cl_int err = clGetPlatformIDs(1, &mPlatform, &platformCount);
-	if (err != CL_SUCCESS) {
-		throw std::runtime_error(std::format("Failed to get OpenCL platform: {}", err));
-	}
+	CHECK_ERR(err, false, "Failed to get OpenCL platform");
 
 	err = clGetDeviceIDs(mPlatform, CL_DEVICE_TYPE_GPU, 1, &mDevice, &deviceCount);
-	if (err != CL_SUCCESS) {
-		throw std::runtime_error(std::format("Failed to get OpenCL device: {}", err));
-	}
+	CHECK_ERR(err, false, "Failed to get OpenCL device");
 
 	mContext = clCreateContext(properties, 0, &mDevice, nullptr, nullptr, &err);
-	if (err != CL_SUCCESS || !mContext) {
-		throw std::runtime_error(std::format("Failed to create OpenCL context: {}", err));
-	}
+	CHECK_ERR(err, !mContext, "Failed to create OpenCL context");
 
 	mQueue = clCreateCommandQueue(mContext, mDevice, 0, &err);
+	CHECK_ERR(err, false, "Failed to create OpenCL command queue");
 }
 
 CLContext::~CLContext() {
@@ -74,19 +71,15 @@ void CLContext::createStateBuffers() {
 	cl_int err = CL_SUCCESS;
 
 	mStateBuffers[0] = clCreateBuffer(mContext,CL_MEM_READ_WRITE, CELL_COUNT * sizeof(cl_uchar), nullptr, &err);
-
-	if (err != CL_SUCCESS)
-		throw std::runtime_error("Failed to create state buffer 0");
+	CHECK_ERR(err, false, "Failed to create state buffer 0");
 
 	mStateBuffers[1] = clCreateBuffer(mContext,CL_MEM_READ_WRITE, CELL_COUNT * sizeof(cl_uchar), nullptr, &err);
-
-	if (err != CL_SUCCESS)
-		throw std::runtime_error("Failed to create state buffer 1");
+	CHECK_ERR(err, false, "Failed to create state buffer 1");
 
 	mCurrentStateBuffer = 0;
 
 	// initialize state buffers
-	const std::vector<cl_uchar> states(CELL_COUNT, 0);
+	constexpr std::array<cl_uchar, CELL_COUNT> states = {};
 
 	clEnqueueWriteBuffer(
 		mQueue,
@@ -113,12 +106,11 @@ void CLContext::generatePositions() const {
 	const cl_mem current = mStateBuffers[mCurrentStateBuffer];
 
 	cl_int err = clEnqueueAcquireGLObjects(mQueue, 1, &mCLBuffer, 0, nullptr, nullptr);
+	CHECK_ERR(err, false, "Failed to acquire GL buffer");
 
-	if (err != CL_SUCCESS)
-		throw std::runtime_error("Failed to acquire GL buffer");
-
-	clSetKernelArg(mWritePositionsKernel, 0, sizeof(cl_mem), &current);
-	clSetKernelArg(mWritePositionsKernel, 1, sizeof(cl_mem), &mCLBuffer);
+	err = clSetKernelArg(mWritePositionsKernel, 0, sizeof(cl_mem), &current);
+	err |= clSetKernelArg(mWritePositionsKernel, 1, sizeof(cl_mem), &mCLBuffer);
+	CHECK_ERR(err, false, "Failed to set kernel arguments");
 
 	err = clEnqueueNDRangeKernel(
 		mQueue,
@@ -129,14 +121,10 @@ void CLContext::generatePositions() const {
 		nullptr,
 		0, nullptr, nullptr
 	);
-
-	if (err != CL_SUCCESS)
-		throw std::runtime_error("Position generation failed");
+	CHECK_ERR(err, false, "Position generation failed");
 
 	err = clEnqueueReleaseGLObjects(mQueue, 1, &mCLBuffer, 0, nullptr, nullptr);
-
-	if (err != CL_SUCCESS)
-		throw std::runtime_error("Failed to release GL buffer");
+	CHECK_ERR(err, false, "Failed to release GL buffer");
 
 	clFinish(mQueue);
 }
@@ -148,9 +136,11 @@ void CLContext::createKernels() {
 }
 
 void CLContext::initializeStates() {
-	clSetKernelArg(mInitKernel, 0, sizeof(cl_mem), &mStateBuffers[0]);
+	cl_int err = clSetKernelArg(mInitKernel, 0, sizeof(cl_mem), &mStateBuffers[0]);
+	CHECK_ERR(err, false, "Failed to set kernel arguments");
 
-	clEnqueueNDRangeKernel(mQueue, mInitKernel, 1, nullptr, &globalSize, nullptr, 0, nullptr, nullptr);
+	err = clEnqueueNDRangeKernel(mQueue, mInitKernel, 1, nullptr, &globalSize, nullptr, 0, nullptr, nullptr);
+	CHECK_ERR(err, false, "Failed to execute initialization kernel");
 
 	clFinish(mQueue);
 
@@ -164,14 +154,10 @@ void CLContext::step() {
 	// Update cellular automaton.
 	cl_int err = clSetKernelArg(mUpdateKernel, 0, sizeof(cl_mem), &current);
 	err |= clSetKernelArg(mUpdateKernel, 1, sizeof(cl_mem), &next);
-
-	if (err != CL_SUCCESS)
-		throw std::runtime_error("Failed to set update kernel arguments");
+	CHECK_ERR(err, false, "Failed to set update kernel arguments");
 
 	err = clEnqueueNDRangeKernel(mQueue, mUpdateKernel, 1, nullptr, &globalSize, nullptr, 0, nullptr, nullptr);
-
-	if (err != CL_SUCCESS)
-		throw std::runtime_error("Failed to execute update kernel");
+	CHECK_ERR(err, false, "Failed to execute update kernel");
 
 	// The next generation becomes the current generation.
 	mCurrentStateBuffer = 1 - mCurrentStateBuffer;
@@ -180,22 +166,17 @@ void CLContext::step() {
 	const cl_mem updatedState = mStateBuffers[mCurrentStateBuffer];
 
 	err = clEnqueueAcquireGLObjects(mQueue, 1, &mCLBuffer, 0, nullptr, nullptr);
+	CHECK_ERR(err, false, "Failed to acquire GL buffer");
 
-	if (err != CL_SUCCESS)
-		throw std::runtime_error("Failed to acquire GL buffer");
-
-	clSetKernelArg(mWritePositionsKernel, 0, sizeof(cl_mem), &updatedState);
-	clSetKernelArg(mWritePositionsKernel, 1, sizeof(cl_mem), &mCLBuffer);
+	err = clSetKernelArg(mWritePositionsKernel, 0, sizeof(cl_mem), &updatedState);
+	err |= clSetKernelArg(mWritePositionsKernel, 1, sizeof(cl_mem), &mCLBuffer);
+	CHECK_ERR(err, false, "Failed to set kernel arguments");
 
 	err = clEnqueueNDRangeKernel(mQueue, mWritePositionsKernel, 1, nullptr, &globalSize, nullptr, 0, nullptr, nullptr);
-
-	if (err != CL_SUCCESS)
-		throw std::runtime_error("Failed to generate positions");
+	CHECK_ERR(err, false, "Failed to generate positions");
 
 	err = clEnqueueReleaseGLObjects(mQueue, 1, &mCLBuffer, 0, nullptr, nullptr);
-
-	if (err != CL_SUCCESS)
-		throw std::runtime_error("Failed to release GL buffer");
+	CHECK_ERR(err, false, "Failed to release GL buffer");
 
 	clFinish(mQueue);
 }
@@ -207,6 +188,7 @@ cl_kernel CLContext::createKernel(const std::string_view kpath, const std::strin
 	cl_int err = CL_SUCCESS;
 
 	const cl_program program = clCreateProgramWithSource(mContext, 1, &source_str, &source_size, &err);
+	CHECK_ERR(err, false, "Failed to create program");
 
 	err = clBuildProgram(program, 0, nullptr, nullptr, nullptr, nullptr);
 	if (err != CL_SUCCESS) {
@@ -217,12 +199,14 @@ cl_kernel CLContext::createKernel(const std::string_view kpath, const std::strin
 		std::string log;
 		log.resize(log_size);
 		// Get the log
-		clGetProgramBuildInfo(program, mDevice, CL_PROGRAM_BUILD_LOG, log_size, (void*)log.c_str(), nullptr);
+		clGetProgramBuildInfo(program, mDevice, CL_PROGRAM_BUILD_LOG, log_size, log.data(), nullptr);
 		// Print the log
 		throw std::runtime_error(std::format("clBuildProgram failed: {}", log));
 	}
 
 	const cl_kernel kernel = clCreateKernel(program, kname.data(), &err);
 	clReleaseProgram(program);
+	CHECK_ERR(err, false, "Failed to create kernel");
+
 	return kernel;
 }
