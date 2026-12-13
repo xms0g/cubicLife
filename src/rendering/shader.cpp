@@ -8,13 +8,10 @@ Shader::Shader(const std::string_view vertexPath, const std::string_view fragmen
     const std::string vertexCode = fs::readFile(vertexPath);
     const std::string fragmentCode = fs::readFile(fragmentPath);
 
-    const char* vShaderCode = vertexCode.c_str();
-    const char* fShaderCode = fragmentCode.c_str();
-
     // vertex shader
-    const GLuint vertex = createShader(&vShaderCode, GL_VERTEX_SHADER);
+    const GLuint vertex = createShader(vertexCode, GL_VERTEX_SHADER);
     // fragment Shader
-    const GLuint fragment = createShader(&fShaderCode, GL_FRAGMENT_SHADER);
+    const GLuint fragment = createShader(fragmentCode, GL_FRAGMENT_SHADER);
 
     linkShader(vertex, fragment);
 
@@ -79,10 +76,11 @@ void Shader::setMat4(const std::string_view name, const glm::mat4& mat) const {
     glUniformMatrix4fv(glGetUniformLocation(mID, name.data()), 1, GL_FALSE, &mat[0][0]);
 }
 
-GLuint Shader::createShader(const char** source, const GLuint type) {
+GLuint Shader::createShader(const std::string& source, const GLuint type) {
     const GLuint shader = glCreateShader(type);
 
-    glShaderSource(shader, 1, source, nullptr);
+	const char* s = source.c_str();
+    glShaderSource(shader, 1, &s, nullptr);
     glCompileShader(shader);
 
     // Check compile errors

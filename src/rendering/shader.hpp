@@ -41,7 +41,7 @@ public:
     void setMat4(std::string_view name, const glm::mat4& mat) const;
 
 private:
-    static GLuint createShader(const char** source, GLuint type);
+    static GLuint createShader(const std::string& source, GLuint type);
 
     GLuint linkShader(GLuint vertex, GLuint fragment);
 
