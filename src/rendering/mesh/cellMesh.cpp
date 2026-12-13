@@ -47,24 +47,12 @@ void CellMesh::setupInstancing(const GLsizeiptr count) {
 	glGenBuffers(1, &mIBO);
 	glBindBuffer(GL_ARRAY_BUFFER, mIBO);
 
-	glBufferData(
-		GL_ARRAY_BUFFER,
-		count * sizeof(glm::vec4),
-		nullptr,
-		GL_DYNAMIC_DRAW
-	);
+	glBufferData(GL_ARRAY_BUFFER, count * sizeof(glm::vec4), nullptr,GL_DYNAMIC_DRAW);
 
 	// float4: xyz = position, w = alive
 	glEnableVertexAttribArray(3);
 
-	glVertexAttribPointer(
-		3,
-		4,
-		GL_FLOAT,
-		GL_FALSE,
-		sizeof(glm::vec4),
-		nullptr
-	);
+	glVertexAttribPointer(3, 4,GL_FLOAT,GL_FALSE, sizeof(glm::vec4), nullptr);
 
 	glVertexAttribDivisor(3, 1);
 
@@ -75,11 +63,6 @@ void CellMesh::setupInstancing(const GLsizeiptr count) {
 void CellMesh::drawInstanced(const GLsizei count) {
 	// draw mesh
 	glBindVertexArray(mVAO);
-	glDrawArraysInstanced(
-		GL_TRIANGLES,
-		0,
-		36,
-		count
-	);
+	glDrawArraysInstanced(GL_TRIANGLES, 0, 36, count);
 	glBindVertexArray(0);
 }

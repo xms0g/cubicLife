@@ -88,8 +88,9 @@ void CLContext::createStateBuffers() {
 		0,
 		states.size() * sizeof(cl_uchar),
 		states.data(),
-		0, nullptr, nullptr
-	);
+		0,
+		nullptr,
+		nullptr);
 
 	clEnqueueWriteBuffer(
 		mQueue,
@@ -97,9 +98,9 @@ void CLContext::createStateBuffers() {
 		CL_TRUE,
 		0,
 		states.size() * sizeof(cl_uchar),
-		states.data(),
-		0, nullptr, nullptr
-	);
+		states.data(), 0,
+		nullptr,
+		nullptr);
 }
 
 void CLContext::generatePositions() const {
@@ -112,15 +113,7 @@ void CLContext::generatePositions() const {
 	err |= clSetKernelArg(mWritePositionsKernel, 1, sizeof(cl_mem), &mCLBuffer);
 	CHECK_ERR(err, false, "Failed to set kernel arguments");
 
-	err = clEnqueueNDRangeKernel(
-		mQueue,
-		mWritePositionsKernel,
-		1,
-		nullptr,
-		&globalSize,
-		nullptr,
-		0, nullptr, nullptr
-	);
+	err = clEnqueueNDRangeKernel(mQueue, mWritePositionsKernel, 1, nullptr, &globalSize, nullptr, 0, nullptr, nullptr);
 	CHECK_ERR(err, false, "Position generation failed");
 
 	err = clEnqueueReleaseGLObjects(mQueue, 1, &mCLBuffer, 0, nullptr, nullptr);
