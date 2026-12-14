@@ -1,5 +1,6 @@
 #pragma once
 #include <string_view>
+#include <array>
 #ifdef __APPLE__
 #include <OpenCL/opencl.h>
 #else
@@ -20,7 +21,7 @@ public:
 
 	void createKernels();
 
-	void initializeStates();
+	void initializeStates() const;
 
 	void step();
 
@@ -37,6 +38,6 @@ private:
 	cl_kernel mWritePositionsKernel{nullptr};
 
 	cl_mem mCLBuffer{nullptr};
-	cl_mem mStateBuffers[2]{};
-	int mCurrentStateBuffer{0};
+	std::array<cl_mem, 2> mStateBuffers{};
+	bool toggle{false};
 };
