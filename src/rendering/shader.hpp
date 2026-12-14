@@ -10,7 +10,7 @@ public:
     ~Shader();
 
     [[nodiscard]]
-	GLuint getId() const { return mID; };
+	GLuint id() const;
 
     // use/activate the shader
     void activate() const;

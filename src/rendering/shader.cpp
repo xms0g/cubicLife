@@ -24,6 +24,10 @@ Shader::~Shader() {
     glDeleteProgram(mID);
 }
 
+GLuint Shader::id() const {
+	return mID;
+}
+
 void Shader::activate() const {
     glUseProgram(mID);
 }

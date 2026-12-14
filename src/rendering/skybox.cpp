@@ -20,9 +20,7 @@ Skybox::Skybox() {
         fs::resolvePath("assets/skybox/back.jpg"sv)
     };
 
-    std::vector<Texture> textures = {
-        {texture::loadCubemap(faces), "skybox", "skybox.jpg"}
-    };
+    std::vector<Texture> textures = {{.id = texture::loadCubemap(faces), .name = "skybox", .path = "skybox.jpg"}};
 
     std::vector vertices = {
         -1.0f,  1.0f, -1.0f,

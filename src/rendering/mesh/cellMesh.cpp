@@ -1,7 +1,8 @@
 #include "cellMesh.h"
 #include "glm/glm.hpp"
 
-CellMesh::CellMesh(std::vector<float>& vertices) : BaseMesh(vertices, {}) {
+CellMesh::CellMesh(std::vector<float>& vertices)
+	: BaseMesh(vertices, {}) {
 }
 
 CellMesh::~CellMesh() {

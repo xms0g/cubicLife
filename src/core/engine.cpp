@@ -64,7 +64,7 @@ void CAEngine::update() {
 		mSimulationAccumulator = 0.0f;
 	    mReset = false;
 	} else if (!mStop) {
-		mSimulationAccumulator += mDeltaTime * mSpeed;
+		mSimulationAccumulator += mDeltaTime * static_cast<float>(mSpeed);
 
 		constexpr float STEP_INTERVAL = 1.0f;
 

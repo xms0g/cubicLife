@@ -45,7 +45,7 @@ void Renderer::render(const Camera& cam) const {
 	const glm::mat4 view = cam.viewMatrix();
 	const glm::mat4 projection = glm::perspective(glm::radians(ZOOM), ASPECT, ZNEAR, ZFAR);
 
-	auto skyview = glm::mat4(glm::mat3(view));
+	const auto skyview = glm::mat4(glm::mat3(view));
 	mSkybox->render(skyview, projection);
 
 	mCell->render(view, projection);
