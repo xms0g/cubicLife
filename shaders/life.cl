@@ -53,11 +53,7 @@ __kernel void updateCells(__global const uchar* currentState, __global uchar* ne
         }
     }
 
-    uchar alive = currentState[id];
-
-    nextState[id] = alive
-        ? (aliveNeighbors == 5 || aliveNeighbors == 6)
-        : (aliveNeighbors == 4);
+    nextState[id] = currentState[id] ? (aliveNeighbors == 5 || aliveNeighbors == 6) : (aliveNeighbors == 4);
 }
 
 __kernel void writePositions(__global const uchar* states, __global float4* positions) {
