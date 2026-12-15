@@ -27,7 +27,7 @@ public:
 
 private:
 	[[nodiscard]]
-	cl_kernel createKernel(std::string_view kpath, std::string_view kname) const;
+	cl_kernel createKernel(std::string_view path, std::string_view name) const;
 
 	cl_device_id mDevice{nullptr};
 	cl_platform_id mPlatform{nullptr};

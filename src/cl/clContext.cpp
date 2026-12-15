@@ -14,11 +14,11 @@ static constexpr size_t globalSize = CELL_COUNT;
 CLContext::CLContext() {
 	const CGLContextObj glContext = CGLGetCurrentContext();
 	if (!glContext)
-		CHECK_ERR(-1, "No current CGL context!");
+		CHECK_ERR(1, "No current CGL context!");
 
 	CGLShareGroupObj shareGroup = CGLGetShareGroup(glContext);
 	if (!shareGroup)
-		CHECK_ERR(-1, "No current CGL share group!");
+		CHECK_ERR(1, "No current CGL share group!");
 
 	const cl_context_properties properties[] = {
 		CL_CONTEXT_PROPERTY_USE_CGL_SHAREGROUP_APPLE,
@@ -97,7 +97,8 @@ void CLContext::createStateBuffers() {
 		CL_TRUE,
 		0,
 		states.size() * sizeof(cl_uchar),
-		states.data(), 0,
+		states.data(),
+		0,
 		nullptr,
 		nullptr);
 	CHECK_ERR(err, "Failed to write to state buffer 1");
@@ -173,8 +174,8 @@ void CLContext::step() {
 	clFinish(mQueue);
 }
 
-cl_kernel CLContext::createKernel(const std::string_view kpath, const std::string_view kname) const {
-	const std::string source = fs::readFile(kpath);
+cl_kernel CLContext::createKernel(const std::string_view path, const std::string_view name) const {
+	const std::string source = fs::readFile(path);
 	const char* source_str = source.c_str();
 	const size_t source_size = source.size();
 	cl_int err = CL_SUCCESS;
@@ -196,8 +197,9 @@ cl_kernel CLContext::createKernel(const std::string_view kpath, const std::strin
 		throw std::runtime_error(std::format("clBuildProgram failed: {}", log));
 	}
 
-	const cl_kernel kernel = clCreateKernel(program, kname.data(), &err);
+	const cl_kernel kernel = clCreateKernel(program, name.data(), &err);
 	clReleaseProgram(program);
+
 	CHECK_ERR(err, "Failed to create kernel");
 
 	return kernel;
